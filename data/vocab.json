@@ -1,0 +1,58 @@
+{
+    "vocabularies": [
+        {
+            "word": "안녕하세요",
+            "pronunciation": "An-nyeong-ha-se-yo",
+            "meaning": "Hello / Good morning / Good afternoon / Good evening",
+            "level": "Beginner",
+            "example": "안녕하세요! 만나서 반갑습니다. (Hello! Nice to meet you.)"
+        },
+        {
+            "word": "감사합니다",
+            "pronunciation": "Gam-sa-ham-ni-da",
+            "meaning": "Thank you",
+            "level": "Beginner",
+            "example": "도와주셔서 감사합니다. (Thank you for helping me.)"
+        },
+        {
+            "word": "학교",
+            "pronunciation": "Hak-gyo",
+            "meaning": "School",
+            "level": "Beginner",
+            "example": "저는 내일 학교에 갑니다. (I am going to school tomorrow.)"
+        },
+        {
+            "word": "한국어",
+            "pronunciation": "Han-gug-eo",
+            "meaning": "Korean language",
+            "level": "Beginner",
+            "example": "한국어 공부는 재미있습니다. (Studying Korean is fun.)"
+        },
+        {
+            "word": "사랑하다",
+            "pronunciation": "Sa-rang-ha-da",
+            "meaning": "To love",
+            "level": "Beginner",
+            "example": "가족을 사랑합니다. (I love my family.)"
+        }
+    ],
+    "grammar": [
+        {
+            "pattern": "-아/어/여요",
+            "usage": "Polite informal ending for verbs/adjectives in present tense.",
+            "level": "Beginner",
+            "examples": [
+                "가다 + -아요 -> 가요 (to go)",
+                "먹다 + -어요 -> 먹어요 (to eat)"
+            ]
+        },
+        {
+            "pattern": "-은/는",
+            "usage": "Topic marking particle.",
+            "level": "Beginner",
+            "examples": [
+                "저는 학생입니다 (As for me, I am a student)"
+            ]
+        }
+    ]
+}
