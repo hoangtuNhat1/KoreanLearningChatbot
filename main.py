@@ -2,7 +2,7 @@ import os
 import sys
 import logging
 import threading
-from http.server import SimpleHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from telegram.ext import ApplicationBuilder
 
 import config
@@ -27,7 +27,7 @@ def main() -> None:
         logger.info(f"PORT environment variable detected: {port_str}. Starting dummy web server...")
         try:
             port = int(port_str)
-            class HealthCheckHandler(SimpleHTTPRequestHandler):
+            class HealthCheckHandler(BaseHTTPRequestHandler):
                 def do_GET(self):
                     self.send_response(200)
                     self.send_header("Content-Type", "text/plain")

@@ -20,7 +20,7 @@ class KoreanLearningGraph:
         # Initialize Gemini Chat Model
         # Using gemini-1.5-flash as default for quick response
         self.llm = ChatGoogleGenerativeAI(
-            model="gemini-3.1-flash-lite",
+            model="gemini-3.5-flash",
             google_api_key=GEMINI_API_KEY,
             temperature=0.7
         )
@@ -95,12 +95,29 @@ class KoreanLearningGraph:
         memory = MemorySaver()
         return workflow.compile(checkpointer=memory)
 
-    async def get_response(self, user_id: str, message_content: str, level: str, mode: str) -> str:
+    async def get_response(self, user_id: str, message_content: str, level: str, mode: str, image_bytes: bytes = None) -> str:
         """Helper to invoke the graph asynchronous with thread context."""
         config = {"configurable": {"thread_id": str(user_id)}}
         
+        if image_bytes:
+            import base64
+            base64_str = base64.b64encode(image_bytes).decode("utf-8")
+            prompt_text = message_content.strip() if message_content else "Đọc nội dung tiếng Hàn trong ảnh, phiên âm, dịch dịch nghĩa và giải thích chi tiết."
+            
+            human_msg = HumanMessage(
+                content=[
+                    {"type": "text", "text": prompt_text},
+                    {
+                        "type": "image_url",
+                        "image_url": {"url": f"data:image/jpeg;base64,{base64_str}"}
+                    }
+                ]
+            )
+        else:
+            human_msg = HumanMessage(content=message_content)
+            
         state_input = {
-            "messages": [HumanMessage(content=message_content)],
+            "messages": [human_msg],
             "level": level,
             "mode": mode
         }

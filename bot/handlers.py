@@ -98,6 +98,9 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             reply_markup=None
         )
 
+import os
+import tempfile
+
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Sends user message to LangGraph and replies dynamically."""
     user = update.effective_user
@@ -126,6 +129,50 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         logger.error(f"Error handling message for user {user_id}: {e}")
         await update.message.reply_text("Xin lỗi, đã có lỗi kết nối với hệ thống AI. Vui lòng thử lại sau.")
 
+async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Downloads human-sent photo and retrieves Gemini multimodal OCR explanation."""
+    user = update.effective_user
+    user_id = str(user.id)
+    caption = update.message.caption or ""
+    
+    # Send temporary typing status
+    await context.bot.send_chat_action(chat_id=update.effective_chat.id, action="typing")
+    
+    user_data = memory_store.get_user_data(user_id)
+    level = user_data.get("level", "beginner")
+    mode = user_data.get("mode", "chat")
+    
+    try:
+        # Extract highest resolution photo
+        photo = update.message.photo[-1]
+        photo_file = await photo.get_file()
+        
+        # Download file to a secure temporary path
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".jpg") as temp_file:
+            temp_path = temp_file.name
+            
+        try:
+            await photo_file.download_to_drive(temp_path)
+            with open(temp_path, "rb") as f:
+                image_bytes = f.read()
+        finally:
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
+                
+        # Invoke LangGraph model using the image
+        reply = await learning_graph.get_response(
+            user_id=user_id,
+            message_content=caption,
+            level=level,
+            mode=mode,
+            image_bytes=image_bytes
+        )
+        
+        await update.message.reply_text(reply, reply_markup=get_session_control_keyboard())
+    except Exception as e:
+        logger.error(f"Error handling photo for user {user_id}: {e}")
+        await update.message.reply_text("Không thể xử lý hình ảnh này. Vui lòng kiểm tra lại file gửi hoặc thử lại sau.")
+
 def get_handlers():
     """Returns list of bot handlers to register in main application."""
     return [
@@ -133,5 +180,7 @@ def get_handlers():
         CommandHandler("help", help_command),
         CallbackQueryHandler(handle_callback),
         # Handles all text messages except commands
-        MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message)
+        MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message),
+        # Handles all image/photo messages
+        MessageHandler(filters.PHOTO, handle_photo)
     ]
